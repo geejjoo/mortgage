@@ -1,0 +1,123 @@
+definitions:
+  delivery.ExecuteResponse:
+    properties:
+      result:
+        $ref: '#/definitions/domain.MortgageResult'
+    type: object
+  domain.ErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
+  domain.MortgageAggregates:
+    properties:
+      last_payment_date:
+        description: последняя дата платежа
+        type: string
+      loan_sum:
+        description: сумма кредита
+        type: integer
+      monthly_payment:
+        description: аннуитетный ежемесячный платеж
+        type: integer
+      overpayment:
+        description: переплата за весь срок кредита
+        type: integer
+      rate:
+        description: годовая процентная ставка
+        type: number
+    type: object
+  domain.MortgageParams:
+    properties:
+      initial_payment:
+        type: integer
+      months:
+        type: integer
+      object_cost:
+        type: integer
+    type: object
+  domain.MortgageProgram:
+    properties:
+      base:
+        description: базовая программа (10%)
+        type: boolean
+      military:
+        description: военная ипотека (9%)
+        type: boolean
+      salary:
+        description: программа для корпоративных клиентов (8%)
+        type: boolean
+    type: object
+  domain.MortgageRequest:
+    properties:
+      initial_payment:
+        type: integer
+      months:
+        type: integer
+      object_cost:
+        type: integer
+      program:
+        $ref: '#/definitions/domain.MortgageProgram'
+    type: object
+  domain.MortgageResult:
+    properties:
+      aggregates:
+        $ref: '#/definitions/domain.MortgageAggregates'
+      id:
+        type: integer
+      params:
+        $ref: '#/definitions/domain.MortgageParams'
+      program:
+        $ref: '#/definitions/domain.MortgageProgram'
+    type: object
+info:
+  contact: {}
+paths:
+  /cache:
+    get:
+      consumes:
+      - application/json
+      description: Получение всех рассчитанных ипотек из кэша
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.MortgageResult'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      summary: Получить все расчеты
+      tags:
+      - cache
+  /execute:
+    post:
+      consumes:
+      - application/json
+      description: Расчет параметров ипотеки
+      parameters:
+      - description: Параметры для расчета ипотеки
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/domain.MortgageRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/delivery.ExecuteResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      summary: Рассчитать ипотеку
+      tags:
+      - mortgage
+swagger: "2.0"

@@ -1,0 +1,188 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "contact": {}
+    },
+    "paths": {
+        "/cache": {
+            "get": {
+                "description": "Получение всех рассчитанных ипотек из кэша",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "cache"
+                ],
+                "summary": "Получить все расчеты",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/domain.MortgageResult"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/domain.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/execute": {
+            "post": {
+                "description": "Расчет параметров ипотеки",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "mortgage"
+                ],
+                "summary": "Рассчитать ипотеку",
+                "parameters": [
+                    {
+                        "description": "Параметры для расчета ипотеки",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/domain.MortgageRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/delivery.ExecuteResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/domain.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "delivery.ExecuteResponse": {
+            "type": "object",
+            "properties": {
+                "result": {
+                    "$ref": "#/definitions/domain.MortgageResult"
+                }
+            }
+        },
+        "domain.ErrorResponse": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "string"
+                }
+            }
+        },
+        "domain.MortgageAggregates": {
+            "type": "object",
+            "properties": {
+                "last_payment_date": {
+                    "description": "последняя дата платежа",
+                    "type": "string"
+                },
+                "loan_sum": {
+                    "description": "сумма кредита",
+                    "type": "integer"
+                },
+                "monthly_payment": {
+                    "description": "аннуитетный ежемесячный платеж",
+                    "type": "integer"
+                },
+                "overpayment": {
+                    "description": "переплата за весь срок кредита",
+                    "type": "integer"
+                },
+                "rate": {
+                    "description": "годовая процентная ставка",
+                    "type": "number"
+                }
+            }
+        },
+        "domain.MortgageParams": {
+            "type": "object",
+            "properties": {
+                "initial_payment": {
+                    "type": "integer"
+                },
+                "months": {
+                    "type": "integer"
+                },
+                "object_cost": {
+                    "type": "integer"
+                }
+            }
+        },
+        "domain.MortgageProgram": {
+            "type": "object",
+            "properties": {
+                "base": {
+                    "description": "базовая программа (10%)",
+                    "type": "boolean"
+                },
+                "military": {
+                    "description": "военная ипотека (9%)",
+                    "type": "boolean"
+                },
+                "salary": {
+                    "description": "программа для корпоративных клиентов (8%)",
+                    "type": "boolean"
+                }
+            }
+        },
+        "domain.MortgageRequest": {
+            "type": "object",
+            "properties": {
+                "initial_payment": {
+                    "type": "integer"
+                },
+                "months": {
+                    "type": "integer"
+                },
+                "object_cost": {
+                    "type": "integer"
+                },
+                "program": {
+                    "$ref": "#/definitions/domain.MortgageProgram"
+                }
+            }
+        },
+        "domain.MortgageResult": {
+            "type": "object",
+            "properties": {
+                "aggregates": {
+                    "$ref": "#/definitions/domain.MortgageAggregates"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "params": {
+                    "$ref": "#/definitions/domain.MortgageParams"
+                },
+                "program": {
+                    "$ref": "#/definitions/domain.MortgageProgram"
+                }
+            }
+        }
+    }
+}
